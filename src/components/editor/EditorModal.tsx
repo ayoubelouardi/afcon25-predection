@@ -12,8 +12,8 @@ interface EditorModalProps {
 
 export default function EditorModal({ match, prediction, onClose }: EditorModalProps) {
     const { updateMatch } = useEditorStore();
-    const [homeScore, setHomeScore] = useState(prediction?.homeScore ?? 0);
-    const [awayScore, setAwayScore] = useState(prediction?.awayScore ?? 0);
+    const [homeScore, setHomeScore] = useState<number | ''>(prediction?.homeScore ?? '');
+    const [awayScore, setAwayScore] = useState<number | ''>(prediction?.awayScore ?? '');
     const [penaltyWinner, setPenaltyWinner] = useState<'HOME' | 'AWAY' | undefined>(prediction?.penaltyWinner);
 
     const isDraw = homeScore === awayScore;
@@ -29,8 +29,8 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
         }
 
         updateMatch(match.id, {
-            homeScore,
-            awayScore,
+            homeScore: homeScore === '' ? 0 : homeScore,
+            awayScore: awayScore === '' ? 0 : awayScore,
             penaltyWinner: isDraw ? penaltyWinner : undefined
         });
 
@@ -45,37 +45,38 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
                     <button onClick={onClose} className="close-btn">×</button>
                 </div>
 
-                <div className="matchup">
-                    <div className="team">
+                <div className="prediction-layout">
+                    {/* Home Team */}
+                    <div className="team-col home">
                         <span className="flag-lg">{match.homeTeam?.flag || '🏳️'}</span>
                         <span className="name">{match.homeTeam?.name || 'TBD'}</span>
-                    </div>
-                    <span className="vs">VS</span>
-                    <div className="team">
-                        <span className="flag-lg">{match.awayTeam?.flag || '🏳️'}</span>
-                        <span className="name">{match.awayTeam?.name || 'TBD'}</span>
-                    </div>
-                </div>
-
-                <div className="scores-input">
-                    <div className="team-input">
-                        <span>{match.homeTeam?.flag} {match.homeTeam?.code}</span>
                         <input
                             type="number"
                             min="0"
                             value={homeScore}
-                            onChange={(e) => setHomeScore(parseInt(e.target.value) || 0)}
+                            onChange={(e) => setHomeScore(e.target.value === '' ? '' : parseInt(e.target.value))}
+                            className="score-input"
+                            placeholder="-"
                         />
                     </div>
-                    <span className="vs">VS</span>
-                    <div className="team-input">
+
+                    {/* VS Separator */}
+                    <div className="vs-col">
+                        <span className="vs">VS</span>
+                    </div>
+
+                    {/* Away Team */}
+                    <div className="team-col away">
+                        <span className="flag-lg">{match.awayTeam?.flag || '🏳️'}</span>
+                        <span className="name">{match.awayTeam?.name || 'TBD'}</span>
                         <input
                             type="number"
                             min="0"
                             value={awayScore}
-                            onChange={(e) => setAwayScore(parseInt(e.target.value) || 0)}
+                            onChange={(e) => setAwayScore(e.target.value === '' ? '' : parseInt(e.target.value))}
+                            className="score-input"
+                            placeholder="-"
                         />
-                        <span>{match.awayTeam?.flag} {match.awayTeam?.code}</span>
                     </div>
                 </div>
 
@@ -147,54 +148,68 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
             line-height: 1;
         }
 
-        .matchup {
+        .prediction-layout {
             display: flex;
+            align-items: flex-start;
             justify-content: space-between;
-            align-items: center;
             background: rgba(0,0,0,0.03);
-            padding: 16px;
+            padding: 20px;
             border-radius: 12px;
         }
 
-        .team {
+        .team-col {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 8px;
+            gap: 12px;
             flex: 1;
+            width: 0; /* Ensures equal width */
         }
 
-        .flag-lg { font-size: 2rem; }
-        .name { font-weight: 600; font-size: 0.9rem; text-align: center; }
-        .vs { font-weight: 800; color: var(--text-color); opacity: 0.5; }
-
-        .score-inputs {
+        .vs-col {
             display: flex;
-            justify-content: center;
-            gap: 40px;
-        }
-
-        .input-col {
-            display: flex;
-            flex-direction: column;
             align-items: center;
-            gap: 8px;
+            justify-content: center;
+            height: 100%;
+            padding-top: 10px; /* Align with flags roughly */
+            width: 40px;
         }
+
+        .flag-lg { font-size: 2.5rem; }
+        .name { 
+            font-weight: 700; 
+            font-size: 0.95rem; 
+            text-align: center; 
+            min-height: 2.4em; /* Handle 2 lines gracefully */
+            display: flex;
+            align-items: center;
+            line-height: 1.2;
+        }
+        .vs { font-weight: 900; color: var(--text-color); opacity: 0.3; font-size: 1.2rem; }
 
         .score-input {
-            width: 60px;
-            height: 60px;
+            width: 70px;
+            height: 70px;
             text-align: center;
-            font-size: 1.5rem;
-            font-weight: 700;
-            border-radius: 8px;
+            font-size: 2rem;
+            font-weight: 800;
+            border-radius: 12px;
             border: 2px solid var(--border-color);
             background: var(--bg-color);
+            transition: all 0.2s;
         }
 
         .score-input:focus {
             outline: none;
             border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.1);
+        }
+
+        /* Remove spinner on number input */
+        .score-input::-webkit-outer-spin-button,
+        .score-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
         }
 
         .penalty-section {
