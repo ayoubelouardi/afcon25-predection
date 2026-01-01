@@ -23,7 +23,7 @@ export default function Onboarding() {
                     const existingUser = users[0];
                     console.log('✅ Onboarding: Auto-login', existingUser.username);
                     await loadUser(existingUser.username);
-                    router.push('/dashboard');
+                    router.push('/predictions');
                 }
             } catch (error) {
                 console.error('❌ Onboarding: Error', error);
@@ -38,7 +38,7 @@ export default function Onboarding() {
 
         setIsSubmitting(true);
         await registerUser(username, "en"); // Default to EN for now
-        router.push("/dashboard");
+        router.push("/predictions");
     };
 
     return (

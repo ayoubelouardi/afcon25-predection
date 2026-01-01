@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useUserStore } from "@/store/useUserStore";
 import { useEditorStore } from "@/store/useEditorStore";
 import Bracket from "@/components/bracket/Bracket";
 import DashboardToolbar from "@/components/dashboard/DashboardToolbar";
-import { Prediction } from "@/types";
 
 export default function Dashboard() {
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const predictionId = searchParams.get('id');
+
     const { user } = useUserStore();
-    const { currentPrediction, init } = useEditorStore();
+    const { currentPrediction, allPredictions, loadAllPredictions, selectPrediction } = useEditorStore();
 
     // Redirect to home if no user
     useEffect(() => {
@@ -21,50 +23,62 @@ export default function Dashboard() {
         }
     }, [user, router]);
 
+    // Load all predictions and select the one from URL
     useEffect(() => {
-        console.log('🔷 Dashboard: useEffect triggered', {
-            user,
-            currentPrediction,
-            hasUser: !!user,
-            hasPrediction: !!currentPrediction
-        });
+        if (!user) return;
 
-        if (!user) {
-            console.log('⚠️ Dashboard: No user found, skipping init');
-            return;
-        }
+        const loadAndSelect = async () => {
+            // Load all predictions if not loaded
+            if (allPredictions.length === 0) {
+                await loadAllPredictions(user.username);
+            }
 
-        if (currentPrediction) {
-            console.log('⚠️ Dashboard: currentPrediction already exists, skipping init', currentPrediction);
-            return;
-        }
+            // If no prediction ID in URL, redirect to predictions page
+            if (!predictionId) {
+                console.log('⚠️ Dashboard: No prediction ID, redirecting to predictions');
+                router.push('/predictions');
+                return;
+            }
 
-        console.log('✅ Dashboard: Conditions met, creating new prediction');
-        const newPred: Prediction = {
-            id: crypto.randomUUID(),
-            userId: user.username,
-            name: `${user.username}'s Bracket`,
-            matches: {},
-            isLocked: false,
-            createdAt: Date.now()
+            // Select the prediction from URL
+            if (currentPrediction?.id !== predictionId) {
+                selectPrediction(predictionId);
+            }
         };
-        console.log('🔷 Dashboard: Initializing new prediction', newPred);
-        init(newPred);
-    }, [user, currentPrediction]); // FIXED: Removed 'init' from dependencies
 
-    // Don't render if no user
-    if (!user) {
+        loadAndSelect();
+    }, [user, predictionId, allPredictions.length, currentPrediction?.id, loadAllPredictions, selectPrediction, router]);
+
+    // Don't render dashboard if no user or no prediction
+    if (!user || !currentPrediction) {
         return null;
     }
 
     return (
         <div style={{ padding: '20px 0' }}>
-            <h1>{user?.username ? `${user.username}'s Bracket` : 'Dashboard'}</h1>
+            <div className="breadcrumb">
+                <a href="/predictions">← Back to Predictions</a>
+            </div>
+
+            <h1>{currentPrediction.name}</h1>
 
             <DashboardToolbar />
 
-            {/* Scroll container for mobile if needed, though component handles it */}
             <Bracket />
+
+            <style jsx>{`
+                .breadcrumb {
+                    margin-bottom: 16px;
+                }
+                .breadcrumb a {
+                    color: var(--primary);
+                    text-decoration: none;
+                    font-weight: 600;
+                }
+                .breadcrumb a:hover {
+                    text-decoration: underline;
+                }
+            `}</style>
         </div>
     );
 }
