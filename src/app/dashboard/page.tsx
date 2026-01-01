@@ -12,18 +12,35 @@ export default function Dashboard() {
     const { currentPrediction, init } = useEditorStore();
 
     useEffect(() => {
-        if (user && !currentPrediction) {
-            const newPred: Prediction = {
-                id: crypto.randomUUID(),
-                userId: user.username,
-                name: `${user.username}'s Bracket`,
-                matches: {},
-                isLocked: false,
-                createdAt: Date.now()
-            };
-            init(newPred);
+        console.log('🔷 Dashboard: useEffect triggered', {
+            user,
+            currentPrediction,
+            hasUser: !!user,
+            hasPrediction: !!currentPrediction
+        });
+
+        if (!user) {
+            console.log('⚠️ Dashboard: No user found, skipping init');
+            return;
         }
-    }, [user, currentPrediction, init]);
+
+        if (currentPrediction) {
+            console.log('⚠️ Dashboard: currentPrediction already exists, skipping init', currentPrediction);
+            return;
+        }
+
+        console.log('✅ Dashboard: Conditions met, creating new prediction');
+        const newPred: Prediction = {
+            id: crypto.randomUUID(),
+            userId: user.username,
+            name: `${user.username}'s Bracket`,
+            matches: {},
+            isLocked: false,
+            createdAt: Date.now()
+        };
+        console.log('🔷 Dashboard: Initializing new prediction', newPred);
+        init(newPred);
+    }, [user, currentPrediction]); // FIXED: Removed 'init' from dependencies
 
     return (
         <div style={{ padding: '20px 0' }}>

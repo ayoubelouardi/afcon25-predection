@@ -11,18 +11,28 @@ interface EditorModalProps {
 }
 
 export default function EditorModal({ match, prediction, onClose }: EditorModalProps) {
-    const { updateMatch } = useEditorStore();
+    const { updateMatch, save } = useEditorStore();
     const [homeScore, setHomeScore] = useState<number | ''>(prediction?.homeScore ?? '');
     const [awayScore, setAwayScore] = useState<number | ''>(prediction?.awayScore ?? '');
     const [penaltyWinner, setPenaltyWinner] = useState<'HOME' | 'AWAY' | undefined>(prediction?.penaltyWinner);
 
     const isDraw = homeScore !== '' && awayScore !== '' && homeScore === awayScore;
 
-    const handleSave = () => {
+    const handleSave = async () => {
+        console.log('🔵 EditorModal: handleSave called');
+
         // Prepare values (empty -> 0)
         const finalHome = homeScore === '' ? 0 : homeScore;
         const finalAway = awayScore === '' ? 0 : awayScore;
         const isFinalDraw = finalHome === finalAway;
+
+        console.log('🔵 EditorModal: Prepared values', {
+            matchId: match.id,
+            finalHome,
+            finalAway,
+            isFinalDraw,
+            penaltyWinner
+        });
 
         // Validation: If draw, must have penalty winner
         if (isFinalDraw && !penaltyWinner) {
@@ -30,11 +40,23 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
             return;
         }
 
-        updateMatch(match.id, {
+        const predictionData = {
             homeScore: finalHome,
             awayScore: finalAway,
             penaltyWinner: isFinalDraw ? penaltyWinner : undefined
-        });
+        };
+
+        console.log('🔵 EditorModal: Calling updateMatch', predictionData);
+        updateMatch(match.id, predictionData);
+
+        console.log('🔵 EditorModal: Calling save()');
+        try {
+            await save();
+            console.log('✅ EditorModal: Save completed successfully');
+        } catch (error) {
+            console.error('❌ EditorModal: Save failed', error);
+            alert('Failed to save prediction: ' + error);
+        }
 
         onClose();
     };

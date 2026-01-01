@@ -23,19 +23,30 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     error: null,
 
     init: (prediction: Prediction) => {
+        console.log('🟢 Store: init() called with prediction', prediction);
         set({ currentPrediction: prediction, isDirty: false, error: null });
+        console.log('✅ Store: init() completed, currentPrediction set');
     },
 
     updateMatch: (matchId: string, data: MatchPrediction) => {
+        console.log('🟢 Store: updateMatch called', { matchId, data });
         const { currentPrediction } = get();
-        if (!currentPrediction) return;
+        if (!currentPrediction) {
+            console.error('❌ Store: No currentPrediction found!');
+            return;
+        }
 
-        if (currentPrediction.isLocked) return;
+        if (currentPrediction.isLocked) {
+            console.warn('⚠️ Store: Prediction is locked, cannot update');
+            return;
+        }
 
         const updatedMatches = {
             ...currentPrediction.matches,
             [matchId]: data,
         };
+
+        console.log('🟢 Store: Updated matches', updatedMatches);
 
         set({
             currentPrediction: {
@@ -44,17 +55,26 @@ export const useEditorStore = create<EditorState>((set, get) => ({
             },
             isDirty: true
         });
+
+        console.log('✅ Store: updateMatch completed, isDirty=true');
     },
 
     save: async () => {
+        console.log('🟢 Store: save() called');
         const { currentPrediction } = get();
-        if (!currentPrediction) return;
+        if (!currentPrediction) {
+            console.error('❌ Store: No currentPrediction to save!');
+            return;
+        }
 
+        console.log('🟢 Store: Saving prediction to IndexedDB', currentPrediction);
         set({ isSaving: true, error: null });
         try {
             await savePrediction(currentPrediction);
+            console.log('✅ Store: Save to IndexedDB successful');
             set({ isDirty: false, isSaving: false });
         } catch (e: any) {
+            console.error('❌ Store: Save to IndexedDB failed', e);
             set({ error: e.message, isSaving: false });
         }
     },

@@ -10,19 +10,27 @@ export default function Onboarding() {
     const [username, setUsername] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // Check if user already exists
+    // Check if user already exists in IndexedDB and auto-login
     useEffect(() => {
-        // We assume the user store might need to load from DB first if not hydrated
-        // For now, let's just check if we have a user in local storage/DB via loadUser
-        // But loadUser needs a username... this is a "local-first" app where user is single tenant.
-        // The spec says "User exists per browser only".
-        // We need a way to know IF there is a user.
-        // Let's assume we check 'getAllUsers' or similar, but our store currently expects a username.
-        // HACK: Since spec says "New browser = new user", but we want persistence, 
-        // we should probably check if *any* user exists in IDB on mount.
-        // For now, I'll rely on the user manually entering a name, OR if we had a "last active user" stored in localStorage.
-        // Let's implement a simple check: if we find a user in IDB, we auto-login.
-    }, []);
+        const checkExistingUser = async () => {
+            console.log('🟣 Onboarding: Checking for existing user');
+            try {
+                const { getAllUsers } = await import('@/lib/db');
+                const users = await getAllUsers();
+                console.log('🟣 Onboarding: Found users', users);
+
+                if (users.length > 0) {
+                    const existingUser = users[0];
+                    console.log('✅ Onboarding: Auto-login', existingUser.username);
+                    await loadUser(existingUser.username);
+                    router.push('/dashboard');
+                }
+            } catch (error) {
+                console.error('❌ Onboarding: Error', error);
+            }
+        };
+        checkExistingUser();
+    }, [loadUser, router]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
