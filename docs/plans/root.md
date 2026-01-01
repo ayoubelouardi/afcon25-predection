@@ -29,7 +29,7 @@ This document serves as the central hub for the development of the AFCON 2025 Pr
 - [x] **[sharing-11]** URL Encoding/Decoding (Share Logic) ([View Plan](./sharing-11.md))
 - [x] **[read-12]** Read-Only Prediction View ([View Plan](./read-12.md))
 - [x] **[pwa-13]** PWA Configuration ([View Plan](./pwa-13.md))
-- [ ] **[i18n-14]** Internationalization (RTL/Arabic) ([View Plan](./i18n-14.md))
+- [x] **[i18n-14]** Internationalization (RTL/Arabic) ([View Plan](./i18n-14.md))
 
 ### Phase 5: Polish & Finalize
 - [ ] **[legal-15]** Legal, Ads & SEO ([View Plan](./legal-15.md))

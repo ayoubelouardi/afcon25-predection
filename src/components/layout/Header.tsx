@@ -1,20 +1,31 @@
 "use client";
 
 import { useUserStore } from "@/store/useUserStore";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Header() {
     const { user } = useUserStore();
+    const { language, setLanguage, t } = useLanguage();
+
+    const toggleLanguage = () => {
+        setLanguage(language === 'en' ? 'ar' : 'en');
+    };
 
     return (
         <header className="glass">
             <div className="header-container">
                 <div className="logo">
-                    🏆 AFCON 25 <span className="beta-badge">BETA</span>
+                    🏆 {t.common.appName} <span className="beta-badge">BETA</span>
                 </div>
 
                 <div className="user-section">
-                    {/* Placeholder for Lang Switcher */}
-                    <span style={{ fontSize: '1.5rem', cursor: 'help' }}>🌍</span>
+                    <button
+                        onClick={toggleLanguage}
+                        className="lang-btn"
+                        title="Switch Language"
+                    >
+                        {language === 'en' ? '🇸🇦' : '🇺🇸'}
+                    </button>
                     {user && <span className="user-badge">{user.username}</span>}
                 </div>
             </div>
@@ -67,6 +78,18 @@ export default function Header() {
             font-size: 0.9rem;
             font-weight: 600;
             color: var(--text-color);
+        }
+
+        .lang-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .lang-btn:hover {
+            transform: scale(1.1);
         }
       `}</style>
         </header>

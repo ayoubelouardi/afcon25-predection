@@ -19,20 +19,24 @@ export const metadata: Metadata = {
   }
 };
 
+import { LanguageProvider } from "@/context/LanguageContext";
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={outfit.className}>
-        <Header />
-        <main className="main-content">
-          {children}
-        </main>
-        <Footer />
-      </body>
-    </html>
+    <LanguageProvider>
+      <html lang="en">
+        <body className={outfit.className}>
+          <Header />
+          <main className="main-content">
+            {children}
+          </main>
+          <Footer />
+        </body>
+      </html>
+    </LanguageProvider>
   );
 }
