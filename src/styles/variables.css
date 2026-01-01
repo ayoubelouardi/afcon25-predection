@@ -1,0 +1,49 @@
+:root {
+    /* AFCON 2025 Palette - Vibrant Greens, Golds, Reds */
+    --primary: #008751;
+    /* CAF Green */
+    --primary-light: #00a663;
+    --secondary: #fcd116;
+    /* Gold */
+    --accent: #e8112d;
+    /* Red */
+
+    /* Neutral Palette - Light Mode */
+    --bg-color: #f8f9fa;
+    --text-color: #1a1a1a;
+    --card-bg: rgba(255, 255, 255, 0.8);
+    --border-color: rgba(0, 0, 0, 0.1);
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.3);
+
+    /* Spacing */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+
+    /* Typography */
+    --font-main: var(--font-geist-sans), sans-serif;
+    --font-mono: var(--font-geist-mono), monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-color: #0d0d0d;
+        --text-color: #f0f0f0;
+        --card-bg: rgba(30, 30, 30, 0.8);
+        --border-color: rgba(255, 255, 255, 0.1);
+        --glass-bg: rgba(20, 20, 20, 0.7);
+        --glass-border: rgba(255, 255, 255, 0.1);
+    }
+}
+
+/* Glassmorphism Utility */
+.glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.18);
+}
