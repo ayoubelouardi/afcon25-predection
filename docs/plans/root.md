@@ -16,7 +16,7 @@ This document serves as the central hub for the development of the AFCON 2025 Pr
 
 ### Phase 2: Core Logic (Data Layer)
 - [x] **[db-04]** IndexedDB Implementation ([View Plan](./db-04.md))
-- [ ] **[state-05]** State Management (Zustand) ([View Plan](./state-05.md))
+- [x] **[state-05]** State Management (Zustand) ([View Plan](./state-05.md))
 
 ### Phase 3: UI Implementation
 - [ ] **[layout-06]** Global Layout, Fonts & Theming ([View Plan](./layout-06.md))
