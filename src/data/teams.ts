@@ -36,7 +36,7 @@ export const TEAMS: Record<string, Team> = {
     UGA: { code: 'UGA', name: 'Uganda', flag: '🇺🇬' },
     // Group L
     SEN: { code: 'SEN', name: 'Senegal', flag: '🇸🇳' },
-    BFA: { code: 'BFA', name: 'Burkina Faso', flag: '🇧4' },
+    BFA: { code: 'BFA', name: 'Burkina Faso', flag: '🇧🇫' },
 
     // Placeholders
     TBD: { code: 'TBD', name: 'To Be Decided', flag: '🏳️' },

@@ -17,6 +17,7 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
     const [penaltyWinner, setPenaltyWinner] = useState<'HOME' | 'AWAY' | undefined>(prediction?.penaltyWinner);
 
     const isDraw = homeScore === awayScore;
+    const areScoresEqualAndValid = homeScore !== undefined && awayScore !== undefined && homeScore === awayScore;
     const homeTeam = match.homeTeam;
     const awayTeam = match.awayTeam;
 
@@ -46,64 +47,64 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
 
                 <div className="matchup">
                     <div className="team">
-                        <span className="flag-lg">{homeTeam?.flag || '🏳️'}</span>
-                        <span className="name">{homeTeam?.name || 'TBD'}</span>
+                        <span className="flag-lg">{match.homeTeam?.flag || '🏳️'}</span>
+                        <span className="name">{match.homeTeam?.name || 'TBD'}</span>
                     </div>
                     <span className="vs">VS</span>
                     <div className="team">
-                        <span className="flag-lg">{awayTeam?.flag || '🏳️'}</span>
-                        <span className="name">{awayTeam?.name || 'TBD'}</span>
+                        <span className="flag-lg">{match.awayTeam?.flag || '🏳️'}</span>
+                        <span className="name">{match.awayTeam?.name || 'TBD'}</span>
                     </div>
                 </div>
 
-                <div className="score-inputs">
-                    <div className="input-col">
-                        <label>Home</label>
+                <div className="scores-input">
+                    <div className="team-input">
+                        <span>{match.homeTeam?.flag} {match.homeTeam?.code}</span>
                         <input
                             type="number"
                             min="0"
-                            max="20"
                             value={homeScore}
-                            onChange={e => setHomeScore(parseInt(e.target.value) || 0)}
-                            className="score-input"
+                            onChange={(e) => setHomeScore(parseInt(e.target.value) || 0)}
                         />
                     </div>
-                    <div className="input-col">
-                        <label>Away</label>
+                    <span className="vs">VS</span>
+                    <div className="team-input">
                         <input
                             type="number"
                             min="0"
-                            max="20"
                             value={awayScore}
-                            onChange={e => setAwayScore(parseInt(e.target.value) || 0)}
-                            className="score-input"
+                            onChange={(e) => setAwayScore(parseInt(e.target.value) || 0)}
                         />
+                        <span>{match.awayTeam?.flag} {match.awayTeam?.code}</span>
                     </div>
                 </div>
 
-                {isDraw && (
-                    <div className="penalty-section fade-in">
-                        <p className="penalty-label">Penalty Shootout Winner:</p>
-                        <div className="penalty-toggles">
+                {/* Only show penalty picker if scores are equal and not empty */}
+                {areScoresEqualAndValid && (
+                    <div className="penalty-section">
+                        <h3>Penalty Shootout Winner</h3>
+                        <div className="penalty-options">
                             <button
-                                className={`penalty-btn ${penaltyWinner === 'HOME' ? 'selected' : ''}`}
+                                className={`p-btn ${penaltyWinner === 'HOME' ? 'selected' : ''}`}
                                 onClick={() => setPenaltyWinner('HOME')}
                             >
-                                {homeTeam?.code || 'Home'}
+                                {match.homeTeam?.name} Wins
                             </button>
                             <button
-                                className={`penalty-btn ${penaltyWinner === 'AWAY' ? 'selected' : ''}`}
+                                className={`p-btn ${penaltyWinner === 'AWAY' ? 'selected' : ''}`}
                                 onClick={() => setPenaltyWinner('AWAY')}
                             >
-                                {awayTeam?.code || 'Away'}
+                                {match.awayTeam?.name} Wins
                             </button>
                         </div>
                     </div>
                 )}
 
-                <button className="save-btn btn-primary" onClick={handleSave}>
-                    Save Prediction
-                </button>
+                <div className="modal-actions">
+                    <button className="save-btn btn-primary" onClick={handleSave}>
+                        Save Prediction
+                    </button>
+                </div>
 
             </div>
 
@@ -241,6 +242,6 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
             to { transform: translateY(0); opacity: 1; }
         }
       `}</style>
-        </div>
+        </div >
     );
 }

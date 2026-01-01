@@ -32,6 +32,15 @@ export default function Bracket({ overridePrediction }: BracketProps) {
         const match = matches.find(m => m.id === matchId);
         if (!match) return;
 
+        // Disable editing if teams are not yet decided (TBD)
+        const isHomeTBD = !match.homeTeam || match.homeTeam.code === 'TBD';
+        const isAwayTBD = !match.awayTeam || match.awayTeam.code === 'TBD';
+
+        if (isHomeTBD || isAwayTBD) {
+            alert("Waiting for teams to be determined before predicting!");
+            return;
+        }
+
         if (activePrediction?.isLocked) {
             alert("Prediction is locked!");
             return;
