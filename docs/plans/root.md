@@ -28,7 +28,7 @@ This document serves as the central hub for the development of the AFCON 2025 Pr
 ### Phase 4: Critical Features
 - [x] **[sharing-11]** URL Encoding/Decoding (Share Logic) ([View Plan](./sharing-11.md))
 - [x] **[read-12]** Read-Only Prediction View ([View Plan](./read-12.md))
-- [ ] **[pwa-13]** PWA Configuration ([View Plan](./pwa-13.md))
+- [x] **[pwa-13]** PWA Configuration ([View Plan](./pwa-13.md))
 - [ ] **[i18n-14]** Internationalization (RTL/Arabic) ([View Plan](./i18n-14.md))
 
 ### Phase 5: Polish & Finalize
