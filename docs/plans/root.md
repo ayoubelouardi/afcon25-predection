@@ -19,7 +19,7 @@ This document serves as the central hub for the development of the AFCON 2025 Pr
 - [x] **[state-05]** State Management (Zustand) ([View Plan](./state-05.md))
 
 ### Phase 3: UI Implementation
-- [ ] **[layout-06]** Global Layout, Fonts & Theming ([View Plan](./layout-06.md))
+- [x] **[layout-06]** Global Layout, Fonts & Theming ([View Plan](./layout-06.md))
 - [ ] **[home-07]** Onboarding & User Creation ([View Plan](./home-07.md))
 - [ ] **[bracket-08]** Bracket Visualization Component ([View Plan](./bracket-08.md))
 - [ ] **[editor-09]** Prediction Editor Flow ([View Plan](./editor-09.md))

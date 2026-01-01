@@ -25,7 +25,8 @@ a {
   text-decoration: none;
 }
 
-ul, ol {
+ul,
+ol {
   list-style: none;
 }
 
@@ -35,4 +36,23 @@ button {
   cursor: pointer;
   font: inherit;
   color: inherit;
+}
+
+/* App Shell Styles */
+:root {
+  --font-main: var(--font-outfit), sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 var(--space-md);
 }
