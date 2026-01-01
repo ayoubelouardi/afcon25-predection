@@ -54,6 +54,7 @@ export default function Bracket({ overridePrediction }: BracketProps) {
     const r16 = matches.filter(m => m.round === 'R16');
     const qf = matches.filter(m => m.round === 'QF');
     const sf = matches.filter(m => m.round === 'SF');
+    const thirdPlace = matches.filter(m => m.round === '3RD');
     const final = matches.filter(m => m.round === 'FINAL');
 
     return (
@@ -93,6 +94,21 @@ export default function Bracket({ overridePrediction }: BracketProps) {
                 <h3 className="round-title">Semi Finals</h3>
                 <div className="matches-stack" style={{ justifyContent: 'space-around' }}>
                     {sf.map(m => (
+                        <MatchNode
+                            key={m.id}
+                            match={m}
+                            prediction={activePrediction?.matches[m.id]}
+                            onClick={handleMatchClick}
+                        />
+                    ))}
+                </div>
+            </div>
+
+            {/* Third Place Column */}
+            <div className="round-column third-place">
+                <h3 className="round-title">3rd Place</h3>
+                <div className="matches-stack" style={{ justifyContent: 'center' }}>
+                    {thirdPlace.map(m => (
                         <MatchNode
                             key={m.id}
                             match={m}
