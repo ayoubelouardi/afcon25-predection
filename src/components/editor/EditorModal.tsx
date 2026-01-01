@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Match, MatchPrediction } from "@/types";
 import { useEditorStore } from "@/store/useEditorStore";
 
@@ -16,22 +16,24 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
     const [awayScore, setAwayScore] = useState<number | ''>(prediction?.awayScore ?? '');
     const [penaltyWinner, setPenaltyWinner] = useState<'HOME' | 'AWAY' | undefined>(prediction?.penaltyWinner);
 
-    const isDraw = homeScore === awayScore;
-    const areScoresEqualAndValid = homeScore !== undefined && awayScore !== undefined && homeScore === awayScore;
-    const homeTeam = match.homeTeam;
-    const awayTeam = match.awayTeam;
+    const isDraw = homeScore !== '' && awayScore !== '' && homeScore === awayScore;
 
     const handleSave = () => {
+        // Prepare values (empty -> 0)
+        const finalHome = homeScore === '' ? 0 : homeScore;
+        const finalAway = awayScore === '' ? 0 : awayScore;
+        const isFinalDraw = finalHome === finalAway;
+
         // Validation: If draw, must have penalty winner
-        if (isDraw && !penaltyWinner) {
+        if (isFinalDraw && !penaltyWinner) {
             alert("Please select a penalty winner for a draw.");
             return;
         }
 
         updateMatch(match.id, {
-            homeScore: homeScore === '' ? 0 : homeScore,
-            awayScore: awayScore === '' ? 0 : awayScore,
-            penaltyWinner: isDraw ? penaltyWinner : undefined
+            homeScore: finalHome,
+            awayScore: finalAway,
+            penaltyWinner: isFinalDraw ? penaltyWinner : undefined
         });
 
         onClose();
@@ -80,23 +82,32 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
                     </div>
                 </div>
 
-                {/* Only show penalty picker if scores are equal and not empty */}
-                {areScoresEqualAndValid && (
+                {/* Penalty Picker: Radio Style */}
+                {isDraw && (
                     <div className="penalty-section">
-                        <h3>Penalty Shootout Winner</h3>
+                        <h4>Penalty Shootout Winner</h4>
                         <div className="penalty-options">
-                            <button
-                                className={`p-btn ${penaltyWinner === 'HOME' ? 'selected' : ''}`}
-                                onClick={() => setPenaltyWinner('HOME')}
-                            >
-                                {match.homeTeam?.name} Wins
-                            </button>
-                            <button
-                                className={`p-btn ${penaltyWinner === 'AWAY' ? 'selected' : ''}`}
-                                onClick={() => setPenaltyWinner('AWAY')}
-                            >
-                                {match.awayTeam?.name} Wins
-                            </button>
+                            <label className={`radio-option ${penaltyWinner === 'HOME' ? 'selected' : ''}`}>
+                                <input
+                                    type="radio"
+                                    name="penalty"
+                                    checked={penaltyWinner === 'HOME'}
+                                    onChange={() => setPenaltyWinner('HOME')}
+                                />
+                                <span className="circle"></span>
+                                <span className="label-text">{match.homeTeam?.code || 'Home'}</span>
+                            </label>
+
+                            <label className={`radio-option ${penaltyWinner === 'AWAY' ? 'selected' : ''}`}>
+                                <input
+                                    type="radio"
+                                    name="penalty"
+                                    checked={penaltyWinner === 'AWAY'}
+                                    onChange={() => setPenaltyWinner('AWAY')}
+                                />
+                                <span className="circle"></span>
+                                <span className="label-text">{match.awayTeam?.code || 'Away'}</span>
+                            </label>
                         </div>
                     </div>
                 )}
@@ -116,8 +127,8 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0,0,0,0.6);
-            backdrop-filter: blur(4px);
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -126,15 +137,17 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
         }
 
         .modal-content {
-            background: var(--card-bg);
+            background: #1a1a1a;
+            border: 1px solid var(--border-color);
             padding: 24px;
-            border-radius: 16px;
+            border-radius: 20px;
             width: 100%;
             max-width: 400px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 24px;
             animation: slideUp 0.3s ease-out;
+            color: white;
         }
 
         .modal-header {
@@ -142,19 +155,29 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
             justify-content: space-between;
             align-items: center;
         }
+        
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
 
         .close-btn {
-            font-size: 1.5rem;
-            line-height: 1;
+            font-size: 2rem;
+            line-height: 0.5;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 4px;
         }
 
         .prediction-layout {
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
-            background: rgba(0,0,0,0.03);
+            background: rgba(255,255,255,0.05); /* Slight contrast */
             padding: 20px;
-            border-radius: 12px;
+            border-radius: 16px;
         }
 
         .team-col {
@@ -163,7 +186,7 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
             align-items: center;
             gap: 12px;
             flex: 1;
-            width: 0; /* Ensures equal width */
+            width: 0; 
         }
 
         .vs-col {
@@ -171,7 +194,7 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
             align-items: center;
             justify-content: center;
             height: 100%;
-            padding-top: 10px; /* Align with flags roughly */
+            padding-top: 15px; 
             width: 40px;
         }
 
@@ -180,12 +203,12 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
             font-weight: 700; 
             font-size: 0.95rem; 
             text-align: center; 
-            min-height: 2.4em; /* Handle 2 lines gracefully */
+            min-height: 2.4em; 
             display: flex;
             align-items: center;
             line-height: 1.2;
         }
-        .vs { font-weight: 900; color: var(--text-color); opacity: 0.3; font-size: 1.2rem; }
+        .vs { font-weight: 900; color: rgba(255,255,255,0.3); font-size: 10px; letter-spacing: 2px; }
 
         .score-input {
             width: 70px;
@@ -193,19 +216,25 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
             text-align: center;
             font-size: 2rem;
             font-weight: 800;
-            border-radius: 12px;
-            border: 2px solid var(--border-color);
-            background: var(--bg-color);
+            border-radius: 16px;
+            border: 2px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.3);
+            color: white; /* Fix: Input text is white */
             transition: all 0.2s;
         }
 
         .score-input:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.1);
+            background: black;
+            box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.2);
         }
 
-        /* Remove spinner on number input */
+        .score-input::placeholder {
+            color: rgba(255,255,255,0.2);
+        }
+
+        /* Remove spinner */
         .score-input::-webkit-outer-spin-button,
         .score-input::-webkit-inner-spin-button {
             -webkit-appearance: none;
@@ -213,48 +242,101 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
         }
 
         .penalty-section {
-            background: rgba(255, 165, 0, 0.1);
-            padding: 12px;
-            border-radius: 8px;
+            background: rgba(var(--primary-rgb), 0.1);
+            padding: 16px;
+            border-radius: 12px;
             text-align: center;
-            border: 1px dashed orange;
+            border: 1px solid rgba(var(--primary-rgb), 0.3);
+            animation: fadeIn 0.3s;
+        }
+        
+        .penalty-section h4 {
+            margin: 0 0 12px 0;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
-        .penalty-toggles {
+        .penalty-options {
             display: flex;
-            gap: 12px;
+            gap: 24px;
             justify-content: center;
-            margin-top: 8px;
         }
 
-        .penalty-btn {
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
             padding: 8px 16px;
-            border: 1px solid var(--border-color);
             border-radius: 20px;
-            background: var(--bg-color);
-            font-weight: 600;
+            transition: background 0.2s;
+        }
+        
+        .radio-option:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .radio-option input {
+            display: none;
+        }
+
+        .circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.4);
+            position: relative;
             transition: all 0.2s;
         }
 
-        .penalty-btn.selected {
-            background: var(--primary);
-            color: white;
+        .radio-option.selected .circle {
             border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.2);
+        }
+
+        .radio-option.selected .circle::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+        
+        .label-text {
+            font-weight: 700;
         }
 
         .btn-primary {
             background: var(--primary);
-            color: white;
-            padding: 14px;
-            border-radius: 12px;
-            font-weight: 700;
+            color: black;
+            padding: 16px;
+            border-radius: 16px;
+            font-weight: 800;
             font-size: 1rem;
-            margin-top: 10px;
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        
+        .btn-primary:active {
+            transform: scale(0.98);
         }
 
         @keyframes slideUp {
             from { transform: translateY(20px); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
       `}</style>
         </div >
