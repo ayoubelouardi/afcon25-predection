@@ -124,7 +124,7 @@ export default function PredictionsPage() {
 
                 .prediction-card {
                     background: rgba(255, 255, 255, 0.03);
-                    border: 1px solid rgba(255, 255, 255, 0.1);
+                    border: 1px solid rgba(255, 215, 0, 0.3); /* Golden border with 30% opacity */
                     border-radius: 20px;
                     padding: 30px;
                     cursor: pointer;
@@ -137,14 +137,14 @@ export default function PredictionsPage() {
                     min-height: 220px;
                     position: relative;
                     backdrop-filter: blur(10px);
-                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2), inset 0 0 10px rgba(255, 215, 0, 0.05);
                 }
 
                 .prediction-card:hover {
                     transform: translateY(-5px);
                     background: rgba(255, 255, 255, 0.05);
-                    border-color: var(--primary);
-                    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--primary);
+                    border-color: rgba(255, 215, 0, 0.8); /* Brighter gold on hover */
+                    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 215, 0, 0.2);
                 }
 
                 .create-card {
