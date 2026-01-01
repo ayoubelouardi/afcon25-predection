@@ -22,7 +22,7 @@ This document serves as the central hub for the development of the AFCON 2025 Pr
 - [x] **[layout-06]** Global Layout, Fonts & Theming ([View Plan](./layout-06.md))
 - [x] **[home-07]** Onboarding & User Creation ([View Plan](./home-07.md))
 - [x] **[bracket-08]** Bracket Visualization Component ([View Plan](./bracket-08.md))
-- [ ] **[editor-09]** Prediction Editor Flow ([View Plan](./editor-09.md))
+- [x] **[editor-09]** Prediction Editor Flow ([View Plan](./editor-09.md))
 - [ ] **[dashboard-10]** Prediction Dashboard ([View Plan](./dashboard-10.md))
 
 ### Phase 4: Critical Features

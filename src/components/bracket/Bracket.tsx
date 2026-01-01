@@ -1,28 +1,43 @@
 "use client";
 
+import { useState } from "react";
 import { useEditorStore } from "@/store/useEditorStore";
 import { INITIAL_MATCHES } from "@/data/matches";
 import { getNextRoundMatches } from "@/utils/bracket";
+import { Match } from "@/types";
 import MatchNode from "./MatchNode";
+import EditorModal from "@/components/editor/EditorModal";
 
 export default function Bracket() {
     const { currentPrediction } = useEditorStore();
+    const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
 
-    // Combine initial matches + prediction logic to get current state of all rounds
-    // If we have a prediction, use its internal matches to drive `getNextRoundMatches`
-    // But wait, `getNextRoundMatches` generates the Match Objects (who plays who).
-    // The `currentPrediction.matches` holds the scores.
-
+    // Combine initial matches + prediction logic
     const matches = currentPrediction
         ? getNextRoundMatches(currentPrediction.matches)
-        : INITIAL_MATCHES; // Default start state
+        : INITIAL_MATCHES;
 
-    // Filter matches by round
+    const handleMatchClick = (matchId: string) => {
+        const match = matches.find(m => m.id === matchId);
+        if (!match) return;
+
+        // Prevent editing if teams aren't determined yet (optional, but good UX)
+        // Actually, user *can* predict placeholders if they want, but better to enforce logic.
+        // Spec says "Predict all knockout". Placeholder prediction is fine.
+
+        // However, if match is locked (global lock), prevent.
+        if (currentPrediction?.isLocked) {
+            alert("Prediction is locked!");
+            return;
+        }
+
+        setSelectedMatch(match);
+    };
+
     const r16 = matches.filter(m => m.round === 'R16');
     const qf = matches.filter(m => m.round === 'QF');
     const sf = matches.filter(m => m.round === 'SF');
     const final = matches.filter(m => m.round === 'FINAL');
-    // const third = matches.filter(m => m.round === '3RD'); // Render separately or below
 
     return (
         <div className="bracket-container">
@@ -31,7 +46,12 @@ export default function Bracket() {
                 <h3 className="round-title">Round of 16</h3>
                 <div className="matches-stack">
                     {r16.map(m => (
-                        <MatchNode key={m.id} match={m} prediction={currentPrediction?.matches[m.id]} />
+                        <MatchNode
+                            key={m.id}
+                            match={m}
+                            prediction={currentPrediction?.matches[m.id]}
+                            onClick={handleMatchClick}
+                        />
                     ))}
                 </div>
             </div>
@@ -41,7 +61,12 @@ export default function Bracket() {
                 <h3 className="round-title">Quarter Finals</h3>
                 <div className="matches-stack" style={{ justifyContent: 'space-around' }}>
                     {qf.map(m => (
-                        <MatchNode key={m.id} match={m} prediction={currentPrediction?.matches[m.id]} />
+                        <MatchNode
+                            key={m.id}
+                            match={m}
+                            prediction={currentPrediction?.matches[m.id]}
+                            onClick={handleMatchClick}
+                        />
                     ))}
                 </div>
             </div>
@@ -51,7 +76,12 @@ export default function Bracket() {
                 <h3 className="round-title">Semi Finals</h3>
                 <div className="matches-stack" style={{ justifyContent: 'space-around' }}>
                     {sf.map(m => (
-                        <MatchNode key={m.id} match={m} prediction={currentPrediction?.matches[m.id]} />
+                        <MatchNode
+                            key={m.id}
+                            match={m}
+                            prediction={currentPrediction?.matches[m.id]}
+                            onClick={handleMatchClick}
+                        />
                     ))}
                 </div>
             </div>
@@ -61,16 +91,30 @@ export default function Bracket() {
                 <h3 className="round-title">Final</h3>
                 <div className="matches-stack" style={{ justifyContent: 'center' }}>
                     {final.map(m => (
-                        <MatchNode key={m.id} match={m} prediction={currentPrediction?.matches[m.id]} />
+                        <MatchNode
+                            key={m.id}
+                            match={m}
+                            prediction={currentPrediction?.matches[m.id]}
+                            onClick={handleMatchClick}
+                        />
                     ))}
                 </div>
             </div>
+
+            {/* Modal Integration */}
+            {selectedMatch && (
+                <EditorModal
+                    match={selectedMatch}
+                    prediction={currentPrediction?.matches[selectedMatch.id]}
+                    onClose={() => setSelectedMatch(null)}
+                />
+            )}
 
             <style jsx>{`
         .bracket-container {
           display: flex;
           gap: var(--space-lg);
-          overflow-x: auto; /* Allow scrolling on mobile */
+          overflow-x: auto;
           padding: var(--space-md) 0;
           min-height: 80vh;
         }
@@ -94,15 +138,10 @@ export default function Bracket() {
         .matches-stack {
           display: flex;
           flex-direction: column;
-          gap: 20px; /* R16 Gap */
+          gap: 20px;
           flex: 1;
-          justify-content: space-around; /* Distribute vertically */
+          justify-content: space-around;
         }
-        
-        /* Custom spacing for rounds to align visually */
-        /* This is a simple flex distribution. For perfect lines, we'd need exact heights or logic */
-        /* R16 has 8 items. QF has 4. SF 2. Final 1. */
-        
       `}</style>
         </div>
     );
