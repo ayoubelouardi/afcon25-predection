@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUserStore } from "@/store/useUserStore";
 import { useEditorStore } from "@/store/useEditorStore";
 import Link from "next/link";
+import InputModal from "@/components/ui/InputModal";
 
 export default function PredictionsPage() {
     const router = useRouter();
     const { user } = useUserStore();
     const { allPredictions, loadAllPredictions, createNewPrediction } = useEditorStore();
+
+    const [showCreateModal, setShowCreateModal] = useState(false);
 
     useEffect(() => {
         if (!user) {
@@ -19,16 +22,13 @@ export default function PredictionsPage() {
         loadAllPredictions(user.username);
     }, [user, loadAllPredictions, router]);
 
-    const handleCreateNew = async () => {
+    const handleCreateNew = async (name: string) => {
         if (!user) return;
-        const name = prompt("Enter prediction name:", `Bracket ${allPredictions.length + 1}`);
-        if (!name) return;
-
         try {
             const newPred = await createNewPrediction(user.username, name);
             router.push(`/dashboard?id=${newPred.id}`);
         } catch (error) {
-            alert("Failed to create prediction");
+            console.error("Failed to create prediction", error);
         }
     };
 
@@ -45,7 +45,7 @@ export default function PredictionsPage() {
 
             <div className="predictions-grid">
                 {/* Create New Card */}
-                <button className="prediction-card create-card" onClick={handleCreateNew}>
+                <button className="prediction-card create-card" onClick={() => setShowCreateModal(true)}>
                     <div className="plus-icon">+</div>
                     <span>Create New Prediction</span>
                 </button>
@@ -76,6 +76,16 @@ export default function PredictionsPage() {
                     );
                 })}
             </div>
+
+            <InputModal
+                isOpen={showCreateModal}
+                onClose={() => setShowCreateModal(false)}
+                onConfirm={handleCreateNew}
+                title="Create New Prediction"
+                placeholder="e.g. Winner Bracket"
+                defaultValue={`Bracket ${allPredictions.length + 1}`}
+                confirmText="Create"
+            />
 
             <style jsx>{`
                 .predictions-page {

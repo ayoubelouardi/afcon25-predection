@@ -10,33 +10,26 @@ interface EditorModalProps {
     onClose: () => void;
 }
 
+import Toast from "@/components/ui/Toast";
+
+// Update the component signature to include Toast state
 export default function EditorModal({ match, prediction, onClose }: EditorModalProps) {
     const { updateMatch, save } = useEditorStore();
     const [homeScore, setHomeScore] = useState<number | ''>(prediction?.homeScore ?? '');
     const [awayScore, setAwayScore] = useState<number | ''>(prediction?.awayScore ?? '');
     const [penaltyWinner, setPenaltyWinner] = useState<'HOME' | 'AWAY' | undefined>(prediction?.penaltyWinner);
+    const [toastMessage, setToastMessage] = useState<{ msg: string, type: 'error' | 'success' } | null>(null);
 
     const isDraw = homeScore !== '' && awayScore !== '' && homeScore === awayScore;
 
     const handleSave = async () => {
-        console.log('🔵 EditorModal: handleSave called');
-
-        // Prepare values (empty -> 0)
+        // ... (validation logic same as before)
         const finalHome = homeScore === '' ? 0 : homeScore;
         const finalAway = awayScore === '' ? 0 : awayScore;
         const isFinalDraw = finalHome === finalAway;
 
-        console.log('🔵 EditorModal: Prepared values', {
-            matchId: match.id,
-            finalHome,
-            finalAway,
-            isFinalDraw,
-            penaltyWinner
-        });
-
-        // Validation: If draw, must have penalty winner
         if (isFinalDraw && !penaltyWinner) {
-            alert("Please select a penalty winner for a draw.");
+            setToastMessage({ msg: "Please select a penalty winner for a draw.", type: 'error' });
             return;
         }
 
@@ -46,19 +39,14 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
             penaltyWinner: isFinalDraw ? penaltyWinner : undefined
         };
 
-        console.log('🔵 EditorModal: Calling updateMatch', predictionData);
         updateMatch(match.id, predictionData);
 
-        console.log('🔵 EditorModal: Calling save()');
         try {
             await save();
-            console.log('✅ EditorModal: Save completed successfully');
-        } catch (error) {
-            console.error('❌ EditorModal: Save failed', error);
-            alert('Failed to save prediction: ' + error);
+            onClose(); // Only close on success
+        } catch (error: any) {
+            setToastMessage({ msg: 'Failed to save prediction: ' + error.message, type: 'error' });
         }
-
-        onClose();
     };
 
     return (
@@ -140,6 +128,20 @@ export default function EditorModal({ match, prediction, onClose }: EditorModalP
                     </button>
                 </div>
 
+                {toastMessage && (
+                    <div style={{ position: 'absolute', bottom: '20px', left: '0', right: '0', display: 'flex', justifyContent: 'center' }}>
+                        <div style={{
+                            background: toastMessage.type === 'error' ? '#f44336' : '#4caf50',
+                            color: 'white',
+                            padding: '8px 16px',
+                            borderRadius: '8px',
+                            boxShadow: '0 4px 6px rgba(0,0,0,0.2)',
+                            fontSize: '0.9rem'
+                        }}>
+                            {toastMessage.msg}
+                        </div>
+                    </div>
+                )}
             </div>
 
             <style jsx>{`

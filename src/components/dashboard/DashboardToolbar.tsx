@@ -1,52 +1,48 @@
-"use client";
-
 import { useEditorStore } from "@/store/useEditorStore";
 import { encodePrediction } from "@/utils/sharing";
 import confetti from "canvas-confetti";
+import { useState } from "react";
+import ConfirmationModal from "@/components/ui/ConfirmationModal";
+import InputModal from "@/components/ui/InputModal";
+import Toast from "@/components/ui/Toast";
 
 export default function DashboardToolbar() {
     const { currentPrediction, reset, lock, isSaving } = useEditorStore();
+    const [showResetModal, setShowResetModal] = useState(false);
+    const [showLockModal, setShowLockModal] = useState(false);
+    const [showCopyModal, setShowCopyModal] = useState(false);
+    const [copyUrl, setCopyUrl] = useState("");
+    const [toastMessage, setToastMessage] = useState<string | null>(null);
 
     if (!currentPrediction) return null;
 
     const handleReset = () => {
-        if (confirm("Are you sure you want to clear your prediction?")) {
-            reset(); // This resets store state, but we might want to keep the ID and just clear matches?
-            // The store `reset` sets currentPrediction to null.
-            // But Dashboard logic will re-init a new one if null.
-            // So effectively this clears it. 
-            // Ideally we would have a `clearMatches` action, but `reset` works for full restart.
-            window.location.reload(); // Simple refresh to trigger re-init logic in Dashboard
-        }
+        reset();
+        window.location.reload();
     };
 
     const handleLock = async () => {
-        if (confirm("Lock your prediction? You won't be able to edit it afterwards!")) {
-            await lock();
-            confetti({
-                particleCount: 100,
-                spread: 70,
-                origin: { y: 0.6 }
-            });
-        }
+        await lock();
+        confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 }
+        });
     };
-
 
     const handleShare = () => {
         const code = encodePrediction(currentPrediction);
         const url = `${window.location.origin}/share/${code}`;
 
         navigator.clipboard.writeText(url).then(() => {
-            alert("Prediction link copied to clipboard! Share it with friends.");
+            setToastMessage("Prediction link copied to clipboard! Share it with friends.");
         }).catch(() => {
-            prompt("Copy this link:", url);
+            setCopyUrl(url);
+            setShowCopyModal(true);
         });
     };
 
     const predictedCount = Object.keys(currentPrediction.matches).length;
-    // Total slots to predict: 16 (R16) + 8 (QF) + 4 (SF) + 2 (Final/3rd) = 30?
-    // Wait, user predicts scores for matches.
-    // There are 8 R16, 4 QF, 2 SF, 1 Final, 1 3rd = 16 matches total.
     const totalMatches = 16;
     const progress = Math.round((predictedCount / totalMatches) * 100);
 
@@ -64,9 +60,9 @@ export default function DashboardToolbar() {
             <div className="actions">
                 {!currentPrediction.isLocked && (
                     <>
-                        <button onClick={handleReset} className="btn-secondary">Reset</button>
+                        <button onClick={() => setShowResetModal(true)} className="btn-secondary">Reset</button>
                         <button
-                            onClick={handleLock}
+                            onClick={() => setShowLockModal(true)}
                             className="btn-primary"
                             disabled={predictedCount < totalMatches || isSaving}
                         >
@@ -78,6 +74,42 @@ export default function DashboardToolbar() {
                     <button onClick={handleShare} className="btn-primary">Share Prediction</button>
                 )}
             </div>
+
+            <ConfirmationModal
+                isOpen={showResetModal}
+                onClose={() => setShowResetModal(false)}
+                onConfirm={handleReset}
+                title="Clear Prediction"
+                message="Are you sure you want to clear your prediction? This cannot be undone."
+                confirmText="Reset"
+                isDestructive
+            />
+
+            <ConfirmationModal
+                isOpen={showLockModal}
+                onClose={() => setShowLockModal(false)}
+                onConfirm={handleLock}
+                title="Lock Prediction"
+                message="Lock your prediction? You won't be able to edit it afterwards!"
+                confirmText="Lock & Submit"
+            />
+
+            <InputModal
+                isOpen={showCopyModal}
+                onClose={() => setShowCopyModal(false)}
+                onConfirm={() => { }} // No-op, just viewing
+                title="Copy Link"
+                defaultValue={copyUrl}
+                confirmText="Close"
+            />
+
+            {toastMessage && (
+                <Toast
+                    message={toastMessage}
+                    type="success"
+                    onClose={() => setToastMessage(null)}
+                />
+            )}
 
             <style jsx>{`
         .toolbar {

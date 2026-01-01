@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUserStore } from "@/store/useUserStore";
 import { useEditorStore } from "@/store/useEditorStore";
 import Bracket from "@/components/bracket/Bracket";
 import DashboardToolbar from "@/components/dashboard/DashboardToolbar";
 
-export default function Dashboard() {
+function DashboardContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const predictionId = searchParams.get('id');
@@ -80,5 +80,17 @@ export default function Dashboard() {
                 }
             `}</style>
         </div>
+    );
+}
+
+export default function Dashboard() {
+    return (
+        <Suspense fallback={
+            <div style={{ padding: '40px', textAlign: 'center' }}>
+                Loading dashboard...
+            </div>
+        }>
+            <DashboardContent />
+        </Suspense>
     );
 }
