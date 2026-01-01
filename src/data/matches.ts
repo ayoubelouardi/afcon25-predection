@@ -6,75 +6,75 @@ export const INITIAL_MATCHES: Match[] = [
     // --- Round of 16 ---
     {
         id: 'R16-1',
-        date: '2026-01-25',
-        time: '17:00',
-        round: 'R16',
-        status: 'SCHEDULED',
-        homeTeam: TEAMS.MAR, // Placeholder: Winner Grp A
-        awayTeam: TEAMS.TBD  // Placeholder: 3rd C/D/E
-    },
-    {
-        id: 'R16-2',
-        date: '2026-01-25',
+        date: '2026-01-03',
         time: '20:00',
         round: 'R16',
         status: 'SCHEDULED',
-        homeTeam: TEAMS.NGA,
-        awayTeam: TEAMS.TBD
+        homeTeam: TEAMS.MLI,
+        awayTeam: TEAMS.TUN
     },
     {
-        id: 'R16-3',
-        date: '2026-01-26',
+        id: 'R16-2',
+        date: '2026-01-03',
         time: '17:00',
         round: 'R16',
         status: 'SCHEDULED',
         homeTeam: TEAMS.SEN,
-        awayTeam: TEAMS.TBD
+        awayTeam: TEAMS.SUD
     },
     {
-        id: 'R16-4',
-        date: '2026-01-26',
-        time: '20:00',
+        id: 'R16-3',
+        date: '2026-01-05',
+        time: '17:00',
         round: 'R16',
         status: 'SCHEDULED',
         homeTeam: TEAMS.EGY,
-        awayTeam: TEAMS.TBD
+        awayTeam: TEAMS.BEN
     },
     {
-        id: 'R16-5',
-        date: '2026-01-27',
-        time: '17:00',
+        id: 'R16-4',
+        date: '2026-01-06',
+        time: '20:00',
         round: 'R16',
         status: 'SCHEDULED',
         homeTeam: TEAMS.CIV,
-        awayTeam: TEAMS.TBD
+        awayTeam: TEAMS.BFA
     },
     {
-        id: 'R16-6',
-        date: '2026-01-27',
-        time: '20:00',
-        round: 'R16',
-        status: 'SCHEDULED',
-        homeTeam: TEAMS.ALG,
-        awayTeam: TEAMS.TBD
-    },
-    {
-        id: 'R16-7',
-        date: '2026-01-28',
+        id: 'R16-5',
+        date: '2026-01-04',
         time: '17:00',
         round: 'R16',
         status: 'SCHEDULED',
-        homeTeam: TEAMS.CMR,
-        awayTeam: TEAMS.TBD
+        homeTeam: TEAMS.MAR,
+        awayTeam: TEAMS.TAN
     },
     {
-        id: 'R16-8',
-        date: '2026-01-28',
+        id: 'R16-6',
+        date: '2026-01-04',
         time: '20:00',
         round: 'R16',
         status: 'SCHEDULED',
-        homeTeam: TEAMS.TUN,
-        awayTeam: TEAMS.TBD
+        homeTeam: TEAMS.RSA,
+        awayTeam: TEAMS.CMR
+    },
+    {
+        id: 'R16-7',
+        date: '2026-01-05',
+        time: '20:00',
+        round: 'R16',
+        status: 'SCHEDULED',
+        homeTeam: TEAMS.NGA,
+        awayTeam: TEAMS.MOZ
+    },
+    {
+        id: 'R16-8',
+        date: '2026-01-06',
+        time: '17:00',
+        round: 'R16',
+        status: 'SCHEDULED',
+        homeTeam: TEAMS.ALG,
+        awayTeam: TEAMS.COD
     },
 
     // --- Quarter Finals ---

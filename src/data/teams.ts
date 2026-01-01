@@ -39,5 +39,8 @@ export const TEAMS: Record<string, Team> = {
     BFA: { code: 'BFA', name: 'Burkina Faso', flag: '🇧4' },
 
     // Placeholders
-    TBD: { code: 'TBD', name: 'To Be Decided', flag: '🏳️' }
+    TBD: { code: 'TBD', name: 'To Be Decided', flag: '🏳️' },
+
+    // Additional Teams
+    SUD: { code: 'SUD', name: 'Sudan', flag: '🇸🇩' },
 };
