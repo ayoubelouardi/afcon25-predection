@@ -47,7 +47,7 @@ export default function PredictionsPage() {
                 {/* Create New Card */}
                 <button className="prediction-card create-card" onClick={() => setShowCreateModal(true)}>
                     <div className="plus-icon">+</div>
-                    <span>Create New Prediction</span>
+                    <span className="create-text">Create New Bracket</span>
                 </button>
 
                 {/* Existing Predictions */}
@@ -67,10 +67,12 @@ export default function PredictionsPage() {
                                 {prediction.isLocked && <span className="lock-icon">🔒</span>}
                             </div>
                             <div className="card-body">
-                                <p className="completion">{completion} matches</p>
-                                <p className="date">
-                                    {new Date(prediction.createdAt).toLocaleDateString()}
-                                </p>
+                                <span className="completion">{completion}</span>
+                                <div className="meta">
+                                    <span className="matches-label">Matches</span>
+                                    <span>•</span>
+                                    <span className="date">{new Date(prediction.createdAt).toLocaleDateString()}</span>
+                                </div>
                             </div>
                         </Link>
                     );
@@ -89,96 +91,146 @@ export default function PredictionsPage() {
 
             <style jsx>{`
                 .predictions-page {
-                    padding: 20px;
+                    padding: 40px 20px;
                     max-width: 1200px;
                     margin: 0 auto;
+                    min-height: 100vh;
                 }
 
                 .page-header {
-                    margin-bottom: 40px;
+                    margin-bottom: 60px;
+                    text-align: center;
                 }
 
                 .page-header h1 {
-                    font-size: 2rem;
-                    margin-bottom: 8px;
+                    font-size: 3rem;
+                    font-weight: 800;
+                    margin-bottom: 12px;
+                    background: linear-gradient(135deg, #fff 0%, #ccc 100%);
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
                 }
 
                 .page-header p {
-                    color: var(--text-color);
-                    opacity: 0.7;
+                    color: rgba(255, 255, 255, 0.7);
+                    font-size: 1.1rem;
                 }
 
                 .predictions-grid {
                     display: grid;
-                    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-                    gap: 20px;
+                    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                    gap: 30px;
                 }
 
                 .prediction-card {
-                    background: var(--card-bg);
-                    border: 2px solid var(--border-color);
-                    border-radius: 16px;
-                    padding: 24px;
+                    background: rgba(255, 255, 255, 0.03);
+                    border: 1px solid rgba(255, 255, 255, 0.1);
+                    border-radius: 20px;
+                    padding: 30px;
                     cursor: pointer;
-                    transition: all 0.2s;
+                    transition: all 0.3s ease;
                     text-decoration: none;
                     color: inherit;
-                    display: block;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    min-height: 220px;
+                    position: relative;
+                    backdrop-filter: blur(10px);
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
                 }
 
                 .prediction-card:hover {
-                    transform: translateY(-4px);
-                    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+                    transform: translateY(-5px);
+                    background: rgba(255, 255, 255, 0.05);
                     border-color: var(--primary);
+                    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--primary);
                 }
 
                 .create-card {
-                    display: flex;
-                    flex-direction: column;
+                    border: 2px dashed rgba(255, 255, 255, 0.2);
+                    background: transparent;
                     align-items: center;
                     justify-content: center;
-                    gap: 12px;
-                    border-style: dashed;
-                    min-height: 200px;
+                    gap: 16px;
+                }
+
+                .create-card:hover {
+                    border-color: var(--primary);
+                    background: rgba(var(--primary-rgb), 0.05);
                 }
 
                 .plus-icon {
-                    font-size: 3rem;
+                    font-size: 2.5rem;
                     color: var(--primary);
+                    background: rgba(var(--primary-rgb), 0.1);
+                    width: 60px;
+                    height: 60px;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    transition: transform 0.3s ease;
+                }
+
+                .create-card:hover .plus-icon {
+                    transform: scale(1.1) rotate(90deg);
+                    background: var(--primary);
+                    color: black;
+                }
+
+                .create-text {
+                    font-weight: 600;
+                    font-size: 1.1rem;
                 }
 
                 .card-header {
                     display: flex;
                     justify-content: space-between;
-                    align-items: start;
-                    margin-bottom: 16px;
+                    align-items: flex-start;
+                    margin-bottom: 20px;
                 }
 
                 .card-header h3 {
-                    font-size: 1.25rem;
+                    font-size: 1.4rem;
                     margin: 0;
+                    font-weight: 700;
+                    line-height: 1.3;
                 }
 
                 .lock-icon {
                     font-size: 1.2rem;
+                    background: rgba(255, 255, 255, 0.1);
+                    padding: 6px;
+                    border-radius: 8px;
                 }
 
                 .card-body {
                     display: flex;
                     flex-direction: column;
-                    gap: 8px;
+                    gap: 4px;
                 }
 
                 .completion {
-                    font-size: 1.5rem;
-                    font-weight: 700;
+                    font-size: 2rem;
+                    font-weight: 800;
                     color: var(--primary);
+                    line-height: 1;
                 }
 
-                .date {
+                .meta {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
                     font-size: 0.9rem;
-                    color: var(--text-color);
-                    opacity: 0.6;
+                    color: rgba(255, 255, 255, 0.5);
+                }
+
+                .matches-label {
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                    font-size: 0.8rem;
+                    font-weight: 600;
                 }
             `}</style>
         </div>
