@@ -15,7 +15,7 @@ This document serves as the central hub for the development of the AFCON 2025 Pr
 - [x] **[data-03]** Static Match Data & Assets ([View Plan](./data-03.md))
 
 ### Phase 2: Core Logic (Data Layer)
-- [ ] **[db-04]** IndexedDB Implementation ([View Plan](./db-04.md))
+- [x] **[db-04]** IndexedDB Implementation ([View Plan](./db-04.md))
 - [ ] **[state-05]** State Management (Zustand) ([View Plan](./state-05.md))
 
 ### Phase 3: UI Implementation
