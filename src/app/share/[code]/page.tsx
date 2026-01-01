@@ -72,9 +72,19 @@ export default function SharedPrediction({ params }: { params: Promise<{ code: s
             </header>
 
             {/* Pass prediction explicitly to Bracket (requires Bracket refactor) */}
-            {/* For now, I'll temporarily inject it into store to reuse Bracket logic if I don't refactor. */}
-            {/* But refactoring Bracket is safer. Let's assume I will refactor Bracket next. */}
             <Bracket overridePrediction={prediction} />
+
+            <footer className="shared-footer">
+                <p>
+                    Disclaimer: This site is not affiliated with CAF or AFCON.
+                    Predictions are for entertainment purposes only.
+                    <br />
+                    Contains placeholder ads.
+                </p>
+                <div className="ad-box">
+                    [Ad Placeholder]
+                </div>
+            </footer>
 
             <style jsx>{`
             .center-msg {
@@ -94,6 +104,24 @@ export default function SharedPrediction({ params }: { params: Promise<{ code: s
                 align-items: center;
                 padding: 0 16px;
                 margin-bottom: 20px;
+            }
+            .shared-footer {
+                margin-top: 40px;
+                padding: 20px;
+                text-align: center;
+                border-top: 1px solid var(--border-color);
+                color: var(--text-color);
+                opacity: 0.7;
+                font-size: 0.8rem;
+            }
+            .ad-box {
+                margin-top: 10px;
+                background: rgba(0,0,0,0.05);
+                height: 60px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 8px;
             }
             .btn-secondary {
                 padding: 8px 16px;
