@@ -36,15 +36,46 @@ export function encodePrediction(prediction: Prediction): string {
     };
 
     const json = JSON.stringify(data);
-    return LZString.compressToEncodedURIComponent(json);
+    console.log('🔒 Encoding prediction, JSON length:', json.length);
+
+    // Use Base64 and make it URL-safe
+    const compressed = LZString.compressToBase64(json);
+    // Replace URL-unsafe characters: + -> -, / -> _, remove =
+    const urlSafe = compressed.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+    console.log('🔒 Compressed to URL-safe Base64, length:', urlSafe.length);
+
+    return urlSafe;
 }
 
 export function decodePrediction(code: string): Partial<Prediction> | null {
+    console.log('🔓 Decoding prediction, code length:', code.length);
     try {
-        const json = LZString.decompressFromEncodedURIComponent(code);
-        if (!json) return null;
+        // Restore URL-safe Base64 to standard Base64
+        // Replace - -> +, _ -> /, and add padding if needed
+        let base64 = code.replace(/-/g, '+').replace(/_/g, '/');
+        // Add padding
+        while (base64.length % 4) {
+            base64 += '=';
+        }
+
+        // Try Base64 first (new format)
+        let json = LZString.decompressFromBase64(base64);
+
+        // Fallback to URI encoding (old format) if Base64 fails
+        if (!json) {
+            console.log('🔓 Base64 failed, trying URI encoding (old format)');
+            json = LZString.decompressFromEncodedURIComponent(code);
+        }
+
+        console.log('🔓 Decompressed JSON:', json ? `${json.substring(0, 100)}...` : 'null');
+
+        if (!json) {
+            console.error('❌ Both decompression methods failed');
+            return null;
+        }
 
         const data: ShareableData = JSON.parse(json);
+        console.log('🔓 Parsed data:', { userId: data.u, name: data.n, matchCount: Object.keys(data.m).length });
 
         // Reconstruct full MatchPrediction objects
         const matches: Record<string, any> = {};
@@ -56,16 +87,19 @@ export function decodePrediction(code: string): Partial<Prediction> | null {
             };
         });
 
-        return {
+        const result = {
             userId: data.u,
             name: data.n,
             matches: matches,
-            isLocked: true, // Shared predictions are always locked view
-            createdAt: Date.now() // Treat as new local copy or we could encode this too
+            isLocked: true,
+            createdAt: Date.now()
         };
 
+        console.log('✅ Decoded prediction successfully');
+        return result;
+
     } catch (e) {
-        console.error("Failed to decode prediction", e);
+        console.error("❌ Failed to decode prediction", e);
         return null;
     }
 }
