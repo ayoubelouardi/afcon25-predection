@@ -11,7 +11,7 @@ This document serves as the central hub for the development of the AFCON 2025 Pr
 
 ### Phase 1: Foundation
 - [x] **[setup-01]** Project Initialization & CSS Setup ([View Plan](./setup-01.md))
-- [ ] **[types-02]** Type Definitions & Data Structures ([View Plan](./types-02.md))
+- [x] **[types-02]** Type Definitions & Data Structures ([View Plan](./types-02.md))
 - [ ] **[data-03]** Static Match Data & Assets ([View Plan](./data-03.md))
 
 ### Phase 2: Core Logic (Data Layer)
