@@ -7,6 +7,7 @@ import { getNextRoundMatches } from "@/utils/bracket";
 import { Match, Prediction } from "@/types";
 import MatchNode from "./MatchNode";
 import EditorModal from "@/components/editor/EditorModal";
+import Toast from "@/components/ui/Toast";
 
 interface BracketProps {
     overridePrediction?: Prediction | null;
@@ -19,6 +20,7 @@ export default function Bracket({ overridePrediction }: BracketProps) {
     const activePrediction = overridePrediction !== undefined ? overridePrediction : storePrediction;
 
     const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
+    const [toastMessage, setToastMessage] = useState<string | null>(null);
 
     // Combine initial matches + prediction logic
     const matches = activePrediction
@@ -37,12 +39,12 @@ export default function Bracket({ overridePrediction }: BracketProps) {
         const isAwayTBD = !match.awayTeam || match.awayTeam.code === 'TBD';
 
         if (isHomeTBD || isAwayTBD) {
-            alert("Waiting for teams to be determined before predicting!");
+            setToastMessage("Waiting for teams to be determined before predicting!");
             return;
         }
 
         if (activePrediction?.isLocked) {
-            alert("Prediction is locked!");
+            setToastMessage("Prediction is locked!");
             return;
         }
 
@@ -122,6 +124,15 @@ export default function Bracket({ overridePrediction }: BracketProps) {
                     match={selectedMatch}
                     prediction={activePrediction?.matches[selectedMatch.id]}
                     onClose={() => setSelectedMatch(null)}
+                />
+            )}
+
+            {/* Toast Notification */}
+            {toastMessage && (
+                <Toast
+                    message={toastMessage}
+                    type="warning"
+                    onClose={() => setToastMessage(null)}
                 />
             )}
 
