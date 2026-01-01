@@ -1,6 +1,7 @@
 "use client";
 
 import { useEditorStore } from "@/store/useEditorStore";
+import { encodePrediction } from "@/utils/sharing";
 import confetti from "canvas-confetti";
 
 export default function DashboardToolbar() {
@@ -30,12 +31,16 @@ export default function DashboardToolbar() {
         }
     };
 
+
     const handleShare = () => {
-        // For MVP, just copy URL or show simple alert
-        // Task 11 is 'Sharing', so this is a placeholder
-        const url = window.location.href;
-        navigator.clipboard.writeText(url);
-        alert("Link copied to clipboard! (Note: Real sharing coming in Task 11)");
+        const code = encodePrediction(currentPrediction);
+        const url = `${window.location.origin}/share/${code}`;
+
+        navigator.clipboard.writeText(url).then(() => {
+            alert("Prediction link copied to clipboard! Share it with friends.");
+        }).catch(() => {
+            prompt("Copy this link:", url);
+        });
     };
 
     const predictedCount = Object.keys(currentPrediction.matches).length;

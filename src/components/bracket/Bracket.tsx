@@ -4,29 +4,35 @@ import { useState } from "react";
 import { useEditorStore } from "@/store/useEditorStore";
 import { INITIAL_MATCHES } from "@/data/matches";
 import { getNextRoundMatches } from "@/utils/bracket";
-import { Match } from "@/types";
+import { Match, Prediction } from "@/types";
 import MatchNode from "./MatchNode";
 import EditorModal from "@/components/editor/EditorModal";
 
-export default function Bracket() {
-    const { currentPrediction } = useEditorStore();
+interface BracketProps {
+    overridePrediction?: Prediction | null;
+}
+
+export default function Bracket({ overridePrediction }: BracketProps) {
+    const { currentPrediction: storePrediction } = useEditorStore();
+
+    // logic: if override is provided, use it. Else use store.
+    const activePrediction = overridePrediction !== undefined ? overridePrediction : storePrediction;
+
     const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
 
     // Combine initial matches + prediction logic
-    const matches = currentPrediction
-        ? getNextRoundMatches(currentPrediction.matches)
+    const matches = activePrediction
+        ? getNextRoundMatches(activePrediction.matches)
         : INITIAL_MATCHES;
 
     const handleMatchClick = (matchId: string) => {
+        // If viewing a shared prediction (override), it's read-only.
+        if (overridePrediction) return;
+
         const match = matches.find(m => m.id === matchId);
         if (!match) return;
 
-        // Prevent editing if teams aren't determined yet (optional, but good UX)
-        // Actually, user *can* predict placeholders if they want, but better to enforce logic.
-        // Spec says "Predict all knockout". Placeholder prediction is fine.
-
-        // However, if match is locked (global lock), prevent.
-        if (currentPrediction?.isLocked) {
+        if (activePrediction?.isLocked) {
             alert("Prediction is locked!");
             return;
         }
@@ -49,7 +55,7 @@ export default function Bracket() {
                         <MatchNode
                             key={m.id}
                             match={m}
-                            prediction={currentPrediction?.matches[m.id]}
+                            prediction={activePrediction?.matches[m.id]}
                             onClick={handleMatchClick}
                         />
                     ))}
@@ -64,7 +70,7 @@ export default function Bracket() {
                         <MatchNode
                             key={m.id}
                             match={m}
-                            prediction={currentPrediction?.matches[m.id]}
+                            prediction={activePrediction?.matches[m.id]}
                             onClick={handleMatchClick}
                         />
                     ))}
@@ -79,7 +85,7 @@ export default function Bracket() {
                         <MatchNode
                             key={m.id}
                             match={m}
-                            prediction={currentPrediction?.matches[m.id]}
+                            prediction={activePrediction?.matches[m.id]}
                             onClick={handleMatchClick}
                         />
                     ))}
@@ -94,7 +100,7 @@ export default function Bracket() {
                         <MatchNode
                             key={m.id}
                             match={m}
-                            prediction={currentPrediction?.matches[m.id]}
+                            prediction={activePrediction?.matches[m.id]}
                             onClick={handleMatchClick}
                         />
                     ))}
@@ -105,7 +111,7 @@ export default function Bracket() {
             {selectedMatch && (
                 <EditorModal
                     match={selectedMatch}
-                    prediction={currentPrediction?.matches[selectedMatch.id]}
+                    prediction={activePrediction?.matches[selectedMatch.id]}
                     onClose={() => setSelectedMatch(null)}
                 />
             )}
